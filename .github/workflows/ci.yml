@@ -60,6 +60,12 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      # The generated client must match the API: fails if someone forgot `npm run gen:api`, or if
+      # a dependency update breaks the generator. Needs the backend, hence uv.
+      - uses: astral-sh/setup-uv@v7
+      - run: npm run gen:api
+      - name: Check the generated API client is up to date
+        run: git diff --exit-code -- openapi.json src/api/generated
 
   secrets:
     runs-on: ubuntu-latest

@@ -18,6 +18,14 @@ updates:
     groups:
       npm:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 (the Go port) drops the JS API that @hey-api/openapi-ts uses, so it breaks
+      # `npm run gen:api`. Lift this once openapi-ts supports it.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Node's types should follow the Node major we run (.nvmrc, Dockerfile), not the newest one.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /

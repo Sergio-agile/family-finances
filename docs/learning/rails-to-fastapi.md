@@ -764,3 +764,17 @@ Pones `group` en el padre (`<details className="group">`) y en un hijo usas `gro
 ## Preguntas para revisar el PR 37
 1. ¿Cuántas peticiones hace la pantalla al cargar un mes? ¿Ha cambiado respecto al PR 34?
 2. Si abres el grupo de una persona y editas uno de sus ingresos, ¿por qué el grupo sigue abierto después de guardar?
+
+## Conceptos del PR 40: el CI comprueba el cliente generado
+
+| Rails | Python / React | En este repo |
+|---|---|---|
+| en el CI: `rails db:schema:dump` y fallar si `db/schema.rb` cambia | `npm run gen:api` y `git diff --exit-code` | job `frontend` en `.github/workflows/ci.yml` |
+| `ignore` en `dependabot.yml` (igual en Rails) | igual | `.github/dependabot.yml` |
+
+### Comprobar que un fichero generado está al día
+`src/api/generated/` sale de la API, igual que `schema.rb` sale de las migraciones. Si se cambia un endpoint y nadie ejecuta `gen:api`, el frontend compila contra tipos viejos. El CI lo regenera y ejecuta `git diff --exit-code`: si algo cambió, sale con código 1 y el job falla. Además pilla actualizaciones que rompen el generador, como TypeScript 7 (#20), que tenía el CI en verde porque nadie ejecutaba `gen:api`.
+
+## Preguntas para revisar el PR 40
+1. Si cambias un campo de `IncomeRead` en el backend y haces commit sin ejecutar `gen:api`, ¿qué job falla y en qué paso?
+2. ¿Por qué el paso va dentro del job `frontend` y no en un job nuevo? (Pista: las reglas de `main` en GitHub.)
