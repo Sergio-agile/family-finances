@@ -381,6 +381,10 @@ export type SpendingTypeRead = {
      * Name
      */
     name: string;
+    /**
+     * Is Savings
+     */
+    is_savings: boolean;
 };
 
 /**

@@ -111,7 +111,11 @@ def test_creates_an_expense_with_a_spending_type(client, expenses_url, groceries
     )
 
     assert response.status_code == 201
-    assert response.json()["spending_type"] == {"id": ant_spending.id, "name": "Gasto hormiga"}
+    assert response.json()["spending_type"] == {
+        "id": ant_spending.id,
+        "name": "Gasto hormiga",
+        "is_savings": False,
+    }
 
 
 def test_rejects_unknown_spending_type(client, expenses_url, groceries):
@@ -186,7 +190,7 @@ def test_lists_the_spending_type_of_each_expense(client, expenses_url, make_expe
     response = client.get(expenses_url, params={"month": "2026-10"})
 
     assert [e["spending_type"] for e in response.json()] == [
-        {"id": ant_spending.id, "name": "Gasto hormiga"},
+        {"id": ant_spending.id, "name": "Gasto hormiga", "is_savings": False},
         None,
     ]
 
@@ -245,7 +249,11 @@ def test_classifies_an_expense_later(client, expenses_url, coffee, ant_spending)
 
     assert response.status_code == 200
     body = response.json()
-    assert body["spending_type"] == {"id": ant_spending.id, "name": "Gasto hormiga"}
+    assert body["spending_type"] == {
+        "id": ant_spending.id,
+        "name": "Gasto hormiga",
+        "is_savings": False,
+    }
     # Fields that were not sent stay as they were.
     assert body["amount_cents"] == 180
     assert body["concept"] == "Café"

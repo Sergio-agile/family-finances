@@ -1634,12 +1634,17 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "is_savings": {
+            "type": "boolean",
+            "title": "Is Savings"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "name"
+          "name",
+          "is_savings"
         ],
         "title": "SpendingTypeRead"
       },
