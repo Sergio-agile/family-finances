@@ -778,3 +778,21 @@ Pones `group` en el padre (`<details className="group">`) y en un hijo usas `gro
 ## Preguntas para revisar el PR 40
 1. Si cambias un campo de `IncomeRead` en el backend y haces commit sin ejecutar `gen:api`, ¿qué job falla y en qué paso?
 2. ¿Por qué el paso va dentro del job `frontend` y no en un job nuevo? (Pista: las reglas de `main` en GitHub.)
+
+## Conceptos del PR 42: «Te sobra» como en el Excel
+
+| Rails | Python / React | En este repo |
+|---|---|---|
+| `add_column :spending_types, :is_savings, :boolean, default: false, null: false` | `op.add_column(..., server_default=sa.text("false"), nullable=False)` | migración `9ed4b5eb3451` |
+| `execute "UPDATE ..."` (o `update_all`) dentro de la migración | `op.execute("UPDATE ...")` | la misma migración |
+| `default: false` en la migración | `mapped_column(server_default=false())` en el modelo | `SpendingType.is_savings` |
+
+### Migración de esquema + datos
+Alembic genera solo la parte de **esquema** (la columna). La parte de **datos** (marcar «Ahorro/Inversión» como ahorro) la escribimos a mano con `op.execute`. El nombre va escrito tal cual, sin importar la constante de `app/seed.py`: una migración es una foto del pasado y no debe cambiar si mañana cambia el código de la app. En Rails pasa lo mismo: no se recomienda usar los modelos de la app dentro de una migración.
+
+### `server_default` frente a `default`
+`server_default=false()` hace que el valor por defecto lo ponga **Postgres** (`DEFAULT false` en la columna). Por eso las filas que ya existían reciben `false` al añadir la columna, y por eso la columna puede ser `NOT NULL` desde el primer momento. Un `default=` a secas solo lo aplicaría SQLAlchemy al insertar desde Python.
+
+## Preguntas para revisar el PR 42
+1. Si alguien renombra el tipo «Ahorro/Inversión» a «Ahorro», ¿sigue funcionando el resumen? ¿Y si se hubiera comparado el nombre en el frontend?
+2. Un gasto sin tipo de gasto, ¿cuenta como gasto o como ahorro? ¿Dónde se decide?

@@ -29,6 +29,7 @@ class SpendingTypeRead(BaseModel):
 
     id: int
     name: str
+    is_savings: bool
 
 
 class MemberRead(BaseModel):
