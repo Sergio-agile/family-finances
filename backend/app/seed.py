@@ -30,11 +30,17 @@ DEFAULT_SPENDING_TYPES = [
     "Gasto hormiga",
     "Ahorro/Inversión",
 ]
+# Money kept rather than spent (ADR 0014).
+SAVINGS_SPENDING_TYPE = "Ahorro/Inversión"
 
 
 def seed(session: Session) -> None:
-    for model, names in [(Category, DEFAULT_CATEGORIES), (SpendingType, DEFAULT_SPENDING_TYPES)]:
-        rows = [{"name": name} for name in names]
+    category_rows = [{"name": name} for name in DEFAULT_CATEGORIES]
+    type_rows = [
+        {"name": name, "is_savings": name == SAVINGS_SPENDING_TYPE}
+        for name in DEFAULT_SPENDING_TYPES
+    ]
+    for model, rows in [(Category, category_rows), (SpendingType, type_rows)]:
         session.execute(insert(model).values(rows).on_conflict_do_nothing(index_elements=["name"]))
     session.commit()
 

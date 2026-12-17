@@ -9,6 +9,7 @@ from sqlalchemy import (
     MetaData,
     String,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -40,6 +41,8 @@ class SpendingType(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(50), unique=True)
+    # Savings and investment: money kept, not spent. Totals of spending leave it out (ADR 0014).
+    is_savings: Mapped[bool] = mapped_column(server_default=false())
 
 
 class Expense(Base):
